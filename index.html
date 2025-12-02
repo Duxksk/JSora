@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>JSora - Prompt to Video AI</title>
+
+<style>
+body{
+    background:#0d0f1a;
+    color:#ffffff;
+    font-family: "Segoe UI", sans-serif;
+    text-align:center;
+}
+.container{
+    width:420px;
+    margin:auto;
+    margin-top:60px;
+    padding:25px;
+    background:#141729;
+    border-radius:12px;
+    box-shadow:0 0 20px rgba(0,255,255,0.1);
+}
+h1{
+    color:#00ffff;
+    font-size:40px;
+    margin-bottom:5px;
+}
+.subtitle{
+    opacity:.7;
+    margin-bottom:25px;
+}
+input, textarea, select{
+    width:100%;
+    background:#0d0f1a;
+    color:white;
+    border:1px solid #00ffff88;
+    border-radius:8px;
+    padding:10px;
+    margin-top:6px;
+}
+textarea{
+    height:120px;
+}
+button{
+    width:100%;
+    margin-top:15px;
+    padding:12px;
+    background:#00ffff;
+    border:none;
+    border-radius:8px;
+    font-size:18px;
+    cursor:pointer;
+}
+button:hover{
+    background:#00cccc;
+}
+#log{
+    text-align:left;
+    margin-top:15px;
+    background:#000;
+    border-radius:8px;
+    padding:10px;
+    max-height:300px;
+    overflow:auto;
+    font-size:12px;
+}
+.footer{
+    opacity:.5;
+    margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>JSora</h1>
+    <div class="subtitle">Prompt → Video AI (Sora-2)</div>
+
+    <label>API KEY</label>
+    <input type="password" id="apikey" placeholder="sk-xxxx...">
+
+    <label>프롬프트 (사용자 직접 입력)</label>
+    <textarea id="prompt" placeholder="예: 귀여운 햄스터가 군복 입고 사격훈련 하는 장면"></textarea>
+
+    <label>해상도</label>
+    <select id="size">
+        <option value="1024x1024">1024 x 1024</option>
+        <option value="1280x720">1280 x 720</option>
+        <option value="1920x1080">1920 x 1080</option>
+    </select>
+
+    <button onclick="generate()">🎬 영상 생성</button>
+
+    <div id="log"></div>
+
+    <div class="footer">JSora © 2025</div>
+</div>
+
+<script>
+async function generate(){
+
+    const api_key = document.getElementById("apikey").value.trim();
+    const prompt = document.getElementById("prompt").value.trim();
+    const size   = document.getElementById("size").value;
+
+    if(!api_key || !prompt){
+        alert("API 키와 프롬프트를 모두 입력해야 합니다!");
+        return;
+    }
+
+    document.getElementById("log").textContent = "⏳ 영상 생성 요청 중...\n";
+
+    try{
+        const resp = await fetch(
+            "https://api.openai.com/v1/videos/generations",
+            {
+                method:"POST",
+                headers:{
+                    "Authorization": "Bearer " + api_key,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: "sora-2",
+                    prompt: prompt,
+                    size: size
+                })
+            }
+        );
+
+        const data = await resp.json();
+
+        document.getElementById("log").textContent =
+            JSON.stringify(data, null, 2);
+
+        // 영상 URL 있으면 새 탭으로 열기
+        if(data?.data?.[0]?.video_url){
+            window.open(data.data[0].video_url);
+        }
+
+    }catch(err){
+        document.getElementById("log").textContent =
+            "❌ 오류 발생\n" + err;
+    }
+}
+</script>
+
+</body>
+</html>
